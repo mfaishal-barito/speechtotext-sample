@@ -1,0 +1,98 @@
+@let dictation = view();
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span>Dikte</span>
+    </div>
+    <span class="language">Bahasa Indonesia</span>
+  </div>
+</header>
+
+<main class="workspace">
+  <div class="intro">
+    <h1>Ubah suara menjadi teks.</h1>
+    <p>Bicara hingga 2 menit, lalu edit atau salin transkripnya.</p>
+  </div>
+
+  <div class="panels">
+    <section class="capture panel" aria-labelledby="capture-title">
+      <div class="panel-header">
+        <h2 id="capture-title">Dikte suara</h2>
+      </div>
+
+      <div class="capture-body">
+        <span
+          class="microphone-mark"
+          [class.listening]="dictation.phase === 'listening'"
+          aria-hidden="true"
+        >
+          <span class="microphone-icon"></span>
+        </span>
+
+        <div class="countdown" role="timer" aria-label="Waktu dikte tersisa">{{ clockLabel() }}</div>
+        <div class="status" role="status">
+          <span
+            class="status-dot"
+            [class.active]="dictation.phase === 'listening'"
+            aria-hidden="true"
+          ></span>
+          {{ phaseLabel() }}
+        </div>
+
+        <div class="actions">
+          @switch (dictation.phase) { @case ('idle') {
+          <button class="primary" type="button" [disabled]="!supported" (click)="start()">
+            Mulai dikte
+          </button>
+          } @case ('paused') {
+          <button class="primary" type="button" (click)="start()">Lanjutkan</button>
+          <button class="secondary" type="button" (click)="finish()">Berhenti</button>
+          } @case ('finishing') {
+          <button class="primary" type="button" disabled>Berhenti</button>
+          } @default {
+          <button class="primary stop" type="button" (click)="finish()">
+            <span class="stop-icon" aria-hidden="true"></span>
+            Berhenti
+          </button>
+          } }
+        </div>
+
+        @if (noticeLabel(); as notice) {
+        <p class="notice" role="status">{{ notice }}</p>
+        }
+      </div>
+
+      <p class="privacy">
+        Dikte memerlukan internet. Browser dapat mengirim audio ke layanan pengenalan suaranya.
+      </p>
+    </section>
+
+    <section class="transcript panel" aria-labelledby="transcript-title">
+      <div class="panel-header">
+        <h2 id="transcript-title"><label for="transcript">Transkrip</label></h2>
+        <button
+          class="secondary copy"
+          type="button"
+          [disabled]="dictation.phase !== 'idle' || !dictation.transcript.trim()"
+          (click)="copyTranscript(transcript)"
+        >
+          <span class="copy-icon" aria-hidden="true"></span>
+          Salin
+        </button>
+      </div>
+
+      <textarea
+        id="transcript"
+        #transcript
+        lang="id"
+        [value]="dictation.transcript"
+        [readOnly]="dictation.phase !== 'idle'"
+        placeholder="Transkrip muncul saat Anda berbicara."
+        (input)="updateTranscript(transcript)"
+      ></textarea>
+      <p class="copy-status" role="status">{{ copyMessage() }}</p>
+    </section>
+  </div>
+</main>
